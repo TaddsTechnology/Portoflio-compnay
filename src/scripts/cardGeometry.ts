@@ -174,6 +174,9 @@ export interface ScatterPlanOptions {
 	pad: number;
 	minFieldHeight: number;
 	seed: number;
+	/** Cap on how tall the pile may grow. On narrow screens the area needed for
+	   31 cards outruns the width; past the cap the cards simply pack closer. */
+	maxFieldHeight?: number;
 }
 
 export interface ScatterPlan {
@@ -195,10 +198,14 @@ function extents(width: number, height: number, rotation: number): { halfW: numb
  * the cards stay the same size as the grid's and the page scrolls instead.
  */
 export function scatterPlan(options: ScatterPlanOptions): ScatterPlan {
-	const { fieldWidth, count, cardWidth, cardHeight, pad, minFieldHeight, seed } = options;
+	const { fieldWidth, count, cardWidth, cardHeight, pad, minFieldHeight, seed, maxFieldHeight } =
+		options;
 	const area = count * cardWidth * cardHeight;
 	const needed = Math.round(area / COVERAGE / Math.max(1, fieldWidth)) + pad * 2;
-	const fieldHeight = Math.max(minFieldHeight, needed);
+	const fieldHeight = Math.max(
+		minFieldHeight,
+		Math.min(needed, maxFieldHeight ?? Number.POSITIVE_INFINITY),
+	);
 	const random = mulberry32(seed);
 
 	/* Best-candidate sampling (Mitchell): for each card, try several spots and keep

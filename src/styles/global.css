@@ -1,26 +1,30 @@
-/* Design tokens, reset, and global utilities.
-   Component-specific rules belong in the component's scoped <style>. */
+/* Design tokens, reset, and the few rules that cross component boundaries.
+   Anything scoped to one component belongs in that component's <style>. */
 
 :root {
-	--paper: #faf9f7;
+	--paper: #f4f1ea;
+	--paper-2: #ece7dd;
 	--surface: #ffffff;
+
 	--ink: #14151a;
-	--ink-soft: #383c44;
-	--muted: #6b6f76;
-	--line: rgba(20, 21, 26, 0.1);
-	--line-strong: rgba(20, 21, 26, 0.22);
+	--ink-soft: #3f434b;
+	--muted: #6f7278;
+
+	--line: rgba(20, 21, 26, 0.13);
+	--line-strong: rgba(20, 21, 26, 0.3);
+
 	--accent: #b0492e;
 
 	--font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
 	--font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
 		Arial, sans-serif;
 
-	--step--1: 0.8125rem;
-	--step-0: 1.0625rem;
-	--step-1: clamp(1.1875rem, calc(1.1vw + 0.95rem), 1.375rem);
-	--step-2: clamp(1.625rem, calc(2.2vw + 1.1rem), 2.25rem);
-	--step-3: clamp(2.5rem, calc(6vw + 0.5rem), 4.25rem);
+	--step--1: 0.75rem;
+	--step-0: 1rem;
+	--step-1: 1.25rem;
+	--step-2: clamp(1.5rem, 2vw, 1.875rem);
 
+	/* 8px rhythm, named by index rather than size so usage is unambiguous. */
 	--s-1: 0.25rem;
 	--s-2: 0.5rem;
 	--s-3: 0.75rem;
@@ -28,12 +32,16 @@
 	--s-5: 1.5rem;
 	--s-6: 2rem;
 	--s-7: 3rem;
-	--s-8: 4rem;
-	--s-9: 6rem;
+	--s-8: 4.5rem;
 
-	--shell: 72.5rem;
-	--gutter: clamp(1.25rem, 4vw, 2.5rem);
-	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--shell: 78rem;
+	--gutter: clamp(1.25rem, 4.5vw, 3rem);
+
+	--r-0: 2px;
+	--r-1: 6px;
+
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -52,7 +60,7 @@ body {
 	color: var(--ink);
 	font-family: var(--font-sans);
 	font-size: var(--step-0);
-	line-height: 1.6;
+	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 }
@@ -65,13 +73,17 @@ h3 {
 	font-weight: 400;
 	line-height: 1.05;
 	letter-spacing: -0.01em;
+	color: var(--ink);
+}
+
+p {
+	margin: 0;
 }
 
 [hidden] {
 	display: none !important;
 }
 
-p,
 figure,
 blockquote,
 dl,
@@ -109,13 +121,15 @@ button {
 :focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 3px;
-	border-radius: 2px;
+	border-radius: 1px;
 }
 
 ::selection {
 	background: var(--accent);
-	color: #fff;
+	color: var(--paper);
 }
+
+/* ------------------------------------------------------------------ layout */
 
 .shell {
 	width: 100%;
@@ -124,12 +138,12 @@ button {
 	padding-inline: var(--gutter);
 }
 
-.eyebrow {
-	font-size: var(--step--1);
-	font-weight: 500;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	color: var(--muted);
+/* Numerals are compared against each other down a column, so they get tabular
+   figures and a touch of tracking. */
+.numeral {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum' 1;
+	letter-spacing: 0.02em;
 }
 
 .sr-only {
@@ -144,59 +158,7 @@ button {
 	border: 0;
 }
 
-/* ---------------------------------------------------------------------------
-   CardSwap: reveal gate and no-JS fallback.
-
-   These rules cross the CardSwap.astro / Card.astro boundary, so they live here
-   instead of in either component's scoped styles.
-
-   The controller places every card with GSAP on init; without this gate the
-   cards paint as a pile at dead centre first. Hiding them only under `html.js`
-   keeps the no-JS path readable, and the layout script drops that class again if
-   the controller never reports in.
---------------------------------------------------------------------------- */
-
-html.js [data-card] {
-	opacity: 0;
-}
-
-html.js .swap--ready [data-card] {
-	opacity: 1;
-	transition: opacity 0.45s var(--ease-out);
-}
-
-html:not(.js) .swap__clip,
-html.swap-fallback .swap__clip {
-	overflow: visible;
-}
-
-html:not(.js) .swap__stage,
-html.swap-fallback .swap__stage {
-	display: grid;
-	gap: var(--s-4);
-	width: 100%;
-	max-width: 26rem;
-	height: auto;
-	perspective: none;
-}
-
-html:not(.js) .swap__dock,
-html.swap-fallback .swap__dock {
-	display: none;
-}
-
-html:not(.js) [data-card],
-html.swap-fallback [data-card] {
-	position: static;
-	width: 100%;
-	height: auto;
-	opacity: 1;
-}
-
-html:not(.js) .card__media,
-html.swap-fallback .card__media {
-	height: 13.75rem;
-}
+/* ------------------------------------------------------------------ motion */
 
 @media (prefers-reduced-motion: reduce) {
 	*,
@@ -204,6 +166,7 @@ html.swap-fallback .card__media {
 	*::after {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
 	}
 }

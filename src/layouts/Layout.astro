@@ -10,6 +10,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -26,23 +27,46 @@ const { title, description } = Astro.props;
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<script is:inline>
-			// The cards stay hidden until the controller has placed them, so that
-			// gate keys off script execution rather than markup. If the controller
-			// is slow or never reports in, fall back to a readable list — but
-			// *reversibly*: the controller clears this again when it runs, so a late
-			// script still upgrades to the animation instead of being stuck.
-			document.documentElement.classList.add('js');
-			var fallback = function () {
-				if (!document.querySelector('.swap--ready')) {
-					document.documentElement.classList.add('swap-fallback');
-				}
-			};
-			setTimeout(fallback, 2500);
-			document.addEventListener('DOMContentLoaded', fallback);
-		</script>
 	</head>
 	<body>
+		<a class="skip" href="#work">Skip to the work</a>
 		<slot />
+		<footer class="foot">
+			<div class="shell foot__inner">
+				<p>© {year} Tadds Technology</p>
+				<p>Web design &amp; development</p>
+			</div>
+		</footer>
 	</body>
 </html>
+
+<style>
+	.skip {
+		position: absolute;
+		left: -9999px;
+		z-index: 100;
+		padding: var(--s-3) var(--s-4);
+		background: var(--ink);
+		color: var(--paper);
+		font-size: var(--step--1);
+	}
+
+	.skip:focus {
+		left: var(--s-4);
+		top: var(--s-4);
+	}
+
+	.foot {
+		border-top: 1px solid var(--line);
+		padding-block: var(--s-5);
+	}
+
+	.foot__inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--s-3);
+		font-size: var(--step--1);
+		color: var(--muted);
+	}
+</style>

@@ -1,0 +1,359 @@
+---
+import Card from './Card.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+	projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+
+/* Filter order follows the depth of the work, not the alphabet. Anything the
+   data adds later lands at the end rather than disappearing. */
+const preferred = ['WordPress', 'Web Development', 'Custom Software', 'AI Solutions', 'Framer'];
+
+const shortLabel: Record<string, string> = {
+	'Web Development': 'Web',
+	'Custom Software': 'Custom software',
+	'AI Solutions': 'AI',
+};
+
+const categories = [...new Set([...preferred, ...projects.map((project) => project.category)])]
+	.map((category) => ({
+		category,
+		label: shortLabel[category] ?? category,
+		count: projects.filter((project) => project.category === category).length,
+	}))
+	.filter((entry) => entry.count > 0);
+
+const years = [...new Set(projects.map((project) => project.year))].sort();
+const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0];
+---
+
+<header class="bar">
+	<div class="shell">
+		<div class="bar__top">
+			<p class="bar__count">
+				<span class="numeral" data-count>{projects.length}</span>
+				<span data-count-label>projects</span>
+				<span class="bar__year" data-year>
+					<span class="bar__sep" aria-hidden="true">·</span>
+					<span class="numeral">{span}</span>
+				</span>
+			</p>
+
+			<div class="bar__controls">
+				<div class="seg" role="group" aria-label="Layout">
+					<button type="button" class="seg__btn" data-view="grid" aria-pressed="true">
+						Grid
+					</button>
+					<span class="seg__sep" aria-hidden="true">/</span>
+					<button type="button" class="seg__btn" data-view="deck" aria-pressed="false">
+						Deck
+					</button>
+				</div>
+
+				<button type="button" class="shuffle" data-shuffle>
+					Shuffle
+					<svg viewBox="0 0 16 16" aria-hidden="true">
+						<path
+							d="M2 4.5h2.7l6 7H13M2 11.5h2.7l6-7H13"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.3"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+						<path
+							d="M11.3 2.6 13.6 4.7l-2.3 2.1M11.3 9.2l2.3 2.1-2.3 2.1"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.3"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+					</svg>
+				</button>
+			</div>
+		</div>
+
+		<nav class="filters" aria-label="Filter projects">
+			<button type="button" class="chip" data-filter="all" aria-pressed="true">
+				All
+				<span class="chip__n numeral">{projects.length}</span>
+			</button>
+
+			{
+				categories.map((entry) => (
+					<button
+						type="button"
+						class="chip"
+						data-filter={entry.category}
+						aria-pressed="false"
+					>
+						{entry.label}
+						<span class="chip__n numeral">{entry.count}</span>
+					</button>
+				))
+			}
+		</nav>
+	</div>
+</header>
+
+<main class="wall-wrap">
+	<div class="shell">
+		<h1 class="sr-only">Selected work</h1>
+
+		<ul class="wall" data-wall>
+			{
+				projects.map((project, i) => (
+					<li class="wall__item" data-category={project.category}>
+						<Card project={project} index={i + 1} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</main>
+
+<style>
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		border-bottom: 1px solid var(--line);
+		background: color-mix(in srgb, var(--paper) 92%, transparent);
+		backdrop-filter: blur(8px);
+	}
+
+	.bar .shell {
+		display: grid;
+		gap: var(--s-2);
+		padding-block: var(--s-3);
+	}
+
+	.bar__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s-3) var(--s-5);
+	}
+
+	.bar__count {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35rem;
+		font-size: var(--step--1);
+		letter-spacing: 0.02em;
+		color: var(--muted);
+	}
+
+	.bar__sep {
+		color: var(--line-strong);
+	}
+
+	.bar__year {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35rem;
+	}
+
+	.bar__controls {
+		display: flex;
+		align-items: baseline;
+		gap: var(--s-5);
+	}
+
+	.seg {
+		display: flex;
+		align-items: baseline;
+		gap: 0.35rem;
+	}
+
+	.seg__btn {
+		padding-block: 0.25rem;
+		font-size: 0.8125rem;
+		letter-spacing: 0.01em;
+		color: var(--muted);
+		border-bottom: 1px solid transparent;
+		transition:
+			color 0.25s var(--ease),
+			border-color 0.25s var(--ease);
+	}
+
+	.seg__btn:hover {
+		color: var(--ink);
+	}
+
+	.seg__btn[aria-pressed='true'] {
+		color: var(--ink);
+		border-color: var(--ink);
+	}
+
+	.seg__sep {
+		font-size: 0.75rem;
+		color: var(--line-strong);
+	}
+
+	.shuffle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding-block: 0.25rem;
+		font-size: 0.8125rem;
+		letter-spacing: 0.01em;
+		color: var(--muted);
+		border-bottom: 1px solid transparent;
+		transition:
+			color 0.25s var(--ease),
+			border-color 0.25s var(--ease);
+	}
+
+	.shuffle:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.shuffle svg {
+		width: 0.8125rem;
+		height: 0.8125rem;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 var(--s-5);
+	}
+
+	.filters::-webkit-scrollbar {
+		display: none;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.3rem;
+		padding-block: 0.25rem;
+		font-size: 0.8125rem;
+		letter-spacing: 0.01em;
+		white-space: nowrap;
+		color: var(--muted);
+		border-bottom: 1px solid transparent;
+		transition:
+			color 0.25s var(--ease),
+			border-color 0.25s var(--ease);
+	}
+
+	.chip:hover {
+		color: var(--ink);
+	}
+
+	.chip[aria-pressed='true'] {
+		color: var(--ink);
+		border-color: var(--ink);
+	}
+
+	.chip__n {
+		font-size: 0.6875rem;
+		color: var(--line-strong);
+	}
+
+	.chip[aria-pressed='true'] .chip__n {
+		color: var(--accent);
+	}
+
+	.wall-wrap {
+		padding-block: clamp(1.75rem, 4vw, 3rem) clamp(3rem, 7vw, 5.5rem);
+	}
+
+	.wall {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(2rem, 3.5vw, 3rem) clamp(1.25rem, 2.4vw, 2rem);
+	}
+
+	/* Only the filtered set animates: the first paint should be instant. */
+	.wall.is-filtering .wall__item:not([hidden]) {
+		animation: rise 0.45s var(--ease-out) both;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+	}
+
+	/* ------------------------------------------------------------- deck mode
+
+	   The controller positions each item, so the list stops being a grid and
+	   the cards drop their captions: at this size the type would be a smudge. */
+
+	.wall.is-deck {
+		display: block;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.wall.is-deck .wall__item {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 624px;
+	}
+
+	.wall.is-deck :global(.card) {
+		display: block;
+	}
+
+	.wall.is-deck :global(.card__frame) {
+		aspect-ratio: 2 / 1;
+	}
+
+	.wall.is-deck :global(.card__body) {
+		display: none;
+	}
+
+	.wall.is-deck :global(.card__trigger) {
+		cursor: grab;
+	}
+
+	@media (max-width: 63.99rem) {
+		/* A wrapped sticky bar would hold a third of a phone screen forever, so
+		   below this the bar scrolls away and the chips stay on one line. */
+		.bar {
+			position: static;
+		}
+
+		.filters {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			padding-bottom: 2px;
+		}
+
+		.wall {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.wall {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.bar__controls {
+			gap: var(--s-4);
+		}
+
+		.filters {
+			gap: 0 var(--s-4);
+		}
+	}
+</style>
+
+<script>
+	import { initWall } from '../scripts/wall';
+
+	initWall();
+</script>
