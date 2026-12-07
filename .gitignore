@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local OpenCode config (machine-specific paths)
+opencode.json
