@@ -18,7 +18,6 @@ const year = new Date().getFullYear();
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
@@ -33,7 +32,10 @@ const year = new Date().getFullYear();
 		<slot />
 		<footer class="foot">
 			<div class="shell foot__inner">
-				<p>© {year} Tadds Technology</p>
+				<p class="foot__brand">
+					<img class="foot__logo" src="/images/newlogo.svg" alt="" width="28" height="28" />
+					<span>© {year} Tathagata Technology</span>
+				</p>
 				<p>Web design &amp; development</p>
 			</div>
 		</footer>
@@ -68,5 +70,16 @@ const year = new Date().getFullYear();
 		gap: var(--s-3);
 		font-size: var(--step--1);
 		color: var(--muted);
+	}
+
+	.foot__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s-3);
+	}
+
+	.foot__logo {
+		height: 1.75rem;
+		width: auto;
 	}
 </style>
