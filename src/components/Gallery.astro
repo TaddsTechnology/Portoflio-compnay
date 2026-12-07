@@ -33,14 +33,23 @@ const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : yea
 <header class="bar">
 	<div class="shell">
 		<div class="bar__top">
-			<p class="bar__count">
-				<span class="numeral" data-count>{projects.length}</span>
-				<span data-count-label>projects</span>
-				<span class="bar__year" data-year>
-					<span class="bar__sep" aria-hidden="true">·</span>
-					<span class="numeral">{span}</span>
-				</span>
-			</p>
+			<div class="bar__lead">
+				<img
+					class="bar__brand"
+					src="/images/newlogo.svg"
+					alt="Tathagata Technology"
+					width="26"
+					height="26"
+				/>
+				<p class="bar__count">
+					<span class="numeral" data-count>{projects.length}</span>
+					<span data-count-label>projects</span>
+					<span class="bar__year" data-year>
+						<span class="bar__sep" aria-hidden="true">·</span>
+						<span class="numeral">{span}</span>
+					</span>
+				</p>
+			</div>
 
 			<div class="bar__controls">
 				<div class="seg" role="group" aria-label="Layout">
@@ -136,6 +145,17 @@ const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : yea
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--s-3) var(--s-5);
+	}
+
+	.bar__lead {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s-3);
+	}
+
+	.bar__brand {
+		height: 1.625rem;
+		width: auto;
 	}
 
 	.bar__count {
